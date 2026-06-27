@@ -1,0 +1,32 @@
+@extends('layouts.admin')
+@section('title','Dashboard')
+@section('page-title','Dashboard')
+@section('breadcrumb')<li class="breadcrumb-item active">Dashboard</li>@endsection
+@section('content')
+<div class="row g-4 mb-4">
+  @php $widgets=[['Total Bookings',$stats['total_bookings'],'fa-calendar-check','red',$stats['today_bookings'].' today'],['Total Revenue','₹'.number_format($stats['total_revenue']/1000,1).'K','fa-rupee-sign','gold','₹'.number_format($stats['today_revenue']).' today'],['Total Customers',$stats['total_customers'],'fa-users','green','Active guests'],['Available Rooms',$stats['available_rooms'],'fa-bed','blue',$stats['occupied_rooms'].' occupied']]; @endphp
+  @foreach($widgets as $w)
+  <div class="col-xl-3 col-md-6"><div class="stat-widget {{$w[3]}}"><div class="stat-widget-icon"><i class="fas {{$w[2]}}"></i></div><div class="stat-widget-value">{{$w[1]}}</div><div class="stat-widget-label">{{$w[0]}}</div><div class="stat-widget-change"><i class="fas fa-info-circle"></i> {{$w[4]}}</div></div></div>
+  @endforeach
+</div>
+<div class="row g-3 mb-4">
+  @php $mini=[['Pending Calls',$stats['pending_requests'],'fa-bell','#8B1A1A'],['Pending Reviews',$stats['pending_reviews'],'fa-star','#D4A017'],['Checking In Today',$stats['checked_in_today'],'fa-sign-in-alt','#2ecc71'],['Checking Out Today',$stats['checking_out_today'],'fa-sign-out-alt','#3498db']]; @endphp
+  @foreach($mini as $m)
+  <div class="col-6 col-xl-3"><div style="background:#fff;border-radius:12px;padding:16px 20px;border:1px solid rgba(212,160,23,.2);display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);"><div style="width:40px;height:40px;border-radius:10px;background:{{$m[3]}}18;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas {{$m[2]}}" style="color:{{$m[3]}};font-size:.95rem;"></i></div><div><div style="font-size:1.4rem;font-weight:700;font-family:'Playfair Display',serif;">{{$m[1]}}</div><div style="font-size:.78rem;color:#7A6152;font-weight:600;">{{$m[0]}}</div></div></div></div>
+  @endforeach
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-xl-8"><div class="chart-card"><div class="chart-card-header"><h6 class="chart-card-title"><i class="fas fa-chart-line me-2" style="color:#8B1A1A;"></i>Monthly Revenue</h6></div>@php $months=[];$revenues=[];foreach($monthlyRevenue as $r){$months[]=date('M Y',mktime(0,0,0,$r->month,1,$r->year));$revenues[]=$r->total;} @endphp<div style="height:260px;"><canvas id="revenueChart" data-labels='@json($months)' data-values='@json($revenues)'></canvas></div></div></div>
+  <div class="col-xl-4"><div class="chart-card"><div class="chart-card-header"><h6 class="chart-card-title"><i class="fas fa-chart-pie me-2" style="color:#D4A017;"></i>Booking Status</h6></div>@php $bL=$bookingStats->keys()->map(fn($k)=>ucfirst(str_replace('_',' ',$k)))->values();$bV=$bookingStats->values(); @endphp<div style="height:260px;"><canvas id="bookingDonut" data-labels='@json($bL)' data-values='@json($bV)'></canvas></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-8"><div class="admin-table-card"><div class="admin-table-header"><h6 class="admin-table-title"><i class="fas fa-calendar-check me-2" style="color:#8B1A1A;"></i>Recent Bookings</h6><a href="{{route('admin.bookings.index')}}" style="font-size:.85rem;color:#8B1A1A;font-weight:700;">View All</a></div><div class="table-responsive"><table class="admin-table"><thead><tr><th>Booking #</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>@forelse($recentBookings as $b)<tr><td><strong style="color:#8B1A1A;">{{$b->booking_number}}</strong></td><td>{{Str::limit($b->user->name,18)}}</td><td>{{$b->room->room_number??'-'}}</td><td>{{$b->check_in->format('d M Y')}}</td><td><strong>₹{{number_format($b->total_amount)}}</strong></td><td><span class="status-badge badge-{{$b->status}}">{{ucfirst(str_replace('_',' ',$b->status))}}</span></td><td><a href="{{route('admin.bookings.show',$b->id)}}" class="btn-action btn-action-view"><i class="fas fa-eye"></i></a></td></tr>@empty<tr><td colspan="7" class="text-center py-4 text-muted">No bookings yet</td></tr>@endforelse</tbody></table></div></div></div>
+  <div class="col-xl-4"><div class="admin-table-card h-100"><div class="admin-table-header"><h6 class="admin-table-title"><i class="fas fa-bell me-2" style="color:#D4A017;"></i>Staff Calls @if($stats['pending_requests']>0)<span class="nav-badge urgent ms-2">{{$stats['pending_requests']}}</span>@endif</h6><a href="{{route('admin.staff-calls.index')}}" style="font-size:.85rem;color:#8B1A1A;font-weight:700;">View All</a></div>@forelse($staffCalls as $call)<div style="padding:14px 20px;border-bottom:1px solid rgba(212,160,23,.12);" id="call-{{$call->id}}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><div style="font-weight:700;font-size:.9rem;">Room {{$call->room_number}}</div><div style="font-size:.8rem;color:#7A6152;">{{ucfirst($call->request_type)}} · {{$call->user->name}}</div><div style="font-size:.75rem;color:#aaa;">{{$call->created_at->diffForHumans()}}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><button onclick="adminAck({{$call->id}},this)" class="btn-action btn-action-approve"><i class="fas fa-check"></i></button><button onclick="adminComplete({{$call->id}},this)" class="btn-action btn-action-view"><i class="fas fa-flag-checkered"></i></button></div></div></div>@empty<div class="empty-state py-4"><i class="fas fa-check-circle" style="font-size:2rem;color:#2ecc71;"></i><p class="mt-2 mb-0" style="font-size:.9rem;">No pending requests</p></div>@endforelse</div></div>
+</div>
+@endsection
+@push('scripts')
+<script>
+async function adminAck(id,btn){btn.disabled=true;const res=await fetch(`/admin/staff-calls/${id}/acknowledge`,{method:'POST',headers:{'X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content,'Accept':'application/json'}});const data=await res.json();if(data.success){showAdminToast('Call acknowledged','success');}btn.disabled=false;}
+async function adminComplete(id,btn){btn.disabled=true;const res=await fetch(`/admin/staff-calls/${id}/complete`,{method:'POST',headers:{'X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content,'Accept':'application/json'}});const data=await res.json();if(data.success){showAdminToast('Request completed','success');document.getElementById('call-'+id)?.remove();}btn.disabled=false;}
+</script>
+@endpush

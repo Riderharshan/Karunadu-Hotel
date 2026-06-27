@@ -1,0 +1,4 @@
+/* Admin CSS imports main style.css variables and adds admin-only overrides */
+@import url('../css/style.css');
+/* Admin body font override for compactness */
+.admin-body { font-size: 0.92rem; }

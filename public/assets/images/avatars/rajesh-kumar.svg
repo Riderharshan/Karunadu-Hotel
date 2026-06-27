@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bg-rajesh-kumar" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#4A2C6A" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#4A2C6A"/>
+    </radialGradient>
+    <filter id="shadow-rajesh-kumar">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#4A2C6A" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <circle cx="60" cy="60" r="60" fill="url(#bg-rajesh-kumar)"/>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#F0E8FF" stroke-width="1.5" stroke-opacity="0.3"/>
+  <text x="60" y="74" font-family="Georgia, serif" font-size="44" font-weight="bold" 
+        text-anchor="middle" fill="#F0E8FF" letter-spacing="2" filter="url(#shadow-rajesh-kumar)">RK</text>
+  <circle cx="60" cy="60" r="58" fill="none" stroke="#F0E8FF" stroke-width="0.5" stroke-opacity="0.15"/>
+</svg>
